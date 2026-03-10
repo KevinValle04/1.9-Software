@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplicación PWA Offline-First para la gestión y evaluación de artículos académicos.">
+    <meta name="theme-color" content="#007bff">
+    <title>Revista Académica PWA</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2991/2991148.png">
+</head>
+<body>
+
+    <header>
+        <h1>🎓 Revista ISA/IA</h1>
+        <span id="connection-status">🟢 Online</span>
+    </header>
+
+    <main>
+        <section id="upload-section">
+            <form id="upload-form">
+                <input type="text" id="inp-title" placeholder="Título del Artículo" aria-label="Título del Artículo" required>
+                <input type="text" id="inp-author" placeholder="Autor" aria-label="Autor del Artículo" required>
+                <input type="file" id="inp-file" accept="application/pdf" aria-label="Seleccionar archivo PDF" required>
+                <button type="submit">Subir Artículo</button>
+            </form>
+        </section>
+
+        <section id="kanban-section" class="kanban-board">
+            <div class="column" id="col-received">
+                <h2> Recibidos</h2>
+                <div class="list" id="list-received"></div>
+            </div>
+            <div class="column" id="col-review">
+                <h2> En Revisión</h2>
+                <div class="list" id="list-review"></div>
+            </div>
+            <div class="column" id="col-done">
+                <h2> Completados</h2>
+                <div class="list" id="list-done"></div>
+            </div>
+        </section>
+
+        <section id="review-section" class="hidden">
+            <button onclick="App.closeReview()"> Volver</button>
+            <h2 id="review-header">Revisando...</h2>
+            
+            <div class="workspace">
+                <iframe id="pdf-viewer" src="" title="Visor de documento PDF principal"></iframe>
+                <div class="review-controls">
+                    <textarea id="inp-comments" placeholder="Escribe tus observaciones..." aria-label="Observaciones y comentarios del artículo"></textarea>
+                    <button onclick="App.saveProgress()"> Guardar (Local)</button>
+                    <button onclick="App.finalizeReview()" style="background:var(--success)"> Finalizar</button>
+                </div>
+            </div>
+        </section>
+
+        <div id="pdf-modal" class="modal hidden">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2>Visualizador de Documento</h2>
+                    <button id="btn-close-pdf" class="btn-close">&times; Cerrar</button>
+                </header>
+                <div class="iframe-container">
+                    <iframe id="pdf-frame" title="Visor de PDF secundario"></iframe>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('✅ Service Worker registrado', reg.scope))
+                    .catch(err => console.error('❌ Error en Service Worker:', err));
+            });
+        }
+    </script>
+</body>
+</html>
